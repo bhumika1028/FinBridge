@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: finbridge_web
+    ports:
+      - "8000:8000"
+    environment:
+      - DJANGO_SECRET_KEY=production-secret-change-in-prod
+      - DEBUG=1
+      - ALLOWED_HOSTS=*
+      - OPENROUTER_MODEL=deepseek/deepseek-chat-v3.1:free
+    volumes:
+      - ./db.sqlite3:/app/db.sqlite3
+      - ./media:/app/media
+    restart: unless-stopped

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load form_tags %}
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+  <div>
+    <h2 class="text-3xl font-extrabold text-[var(--c-n900)]">Link Bank Statement</h2>
+    <p class="text-sm text-[var(--c-n500)] mt-1">Connect your banking records to generate AI-powered volatility analytics, loan scores, and health plan recommendations.</p>
+  </div>
+
+  <!-- Instant Demo Showcase Card -->
+  <div class="bg-gradient-to-r from-blue-900 to-indigo-900 text-white rounded-2xl p-6 shadow-md border border-blue-800 relative overflow-hidden">
+    <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-blue-500/20 rounded-full blur-2xl"></div>
+    <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/30 text-blue-200 text-xs font-semibold uppercase tracking-wider mb-2">
+          ⚡ One-Click Recruiter Sandbox
+        </div>
+        <h3 class="text-xl font-bold">Try Sample Gig Worker Statement</h3>
+        <p class="text-sm text-blue-200 mt-1 max-w-xl">
+          Instantly load 6 months of pre-configured transaction data for <strong>Rahul (Zomato & Swiggy Delivery Partner)</strong> with fuel expenses, UPI spends, and payout inflows.
+        </p>
+      </div>
+      <form method="post" class="shrink-0">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="demo">
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-white text-[var(--c-primary)] font-bold hover:bg-blue-50 transition shadow-lg flex items-center gap-2">
+          <svg class="w-5 h-5 text-amber-500" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          Load Demo Statement
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dual Mode Upload Form -->
+  <div class="bg-white rounded-2xl p-6 sm:p-8 border border-neutral-200 shadow-sm">
+    <h3 class="text-lg font-bold text-[var(--c-n900)] mb-4">Connect Your Real Statement</h3>
+    
+    <form method="post" enctype="multipart/form-data" class="space-y-6">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="connect">
+
+      <!-- File Upload Zone -->
+      <div class="p-6 border-2 border-dashed border-neutral-300 rounded-xl hover:border-[var(--c-primary)] transition text-center bg-neutral-50/50">
+        <svg class="w-10 h-10 mx-auto text-[var(--c-primary)] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+        <label for="id_statement_file" class="block font-semibold text-[var(--c-n900)] cursor-pointer hover:text-[var(--c-primary)]">
+          Upload Bank Statement CSV
+        </label>
+        <p class="text-xs text-[var(--c-n500)] mt-1">Supports HDFC, SBI, ICICI, Axis, Paytm Bank & generic CSV exports with Date, Amount, Type</p>
+        <input type="file" name="statement_file" id="id_statement_file" accept=".csv" class="mt-3 block mx-auto text-sm text-neutral-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[var(--c-primary)] file:text-white hover:file:bg-[var(--c-primary-light)] hover:file:text-[var(--c-n900)] file:cursor-pointer" />
+      </div>
+
+      <div class="relative flex items-center justify-center">
+        <div class="border-t border-neutral-200 w-full"></div>
+        <span class="bg-white px-3 text-xs uppercase text-[var(--c-n500)] font-medium">Or enter account details</span>
+        <div class="border-t border-neutral-200 w-full"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-[var(--c-n900)] mb-1">Bank Name</label>
+          <input type="text" name="bank_name" value="{{ form.bank_name.value|default:'HDFC Bank' }}" class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-200 text-sm focus:ring-2 focus:ring-[var(--c-primary)] focus:border-transparent" placeholder="e.g. HDFC Bank" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[var(--c-n900)] mb-1">Account Number</label>
+          <input type="text" name="account_number" value="{{ form.account_number.value|default:'501004928172' }}" class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-200 text-sm focus:ring-2 focus:ring-[var(--c-primary)] focus:border-transparent" placeholder="e.g. 501004928172" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[var(--c-n900)] mb-1">IFSC Code</label>
+          <input type="text" name="ifsc_code" value="{{ form.ifsc_code.value|default:'HDFC0001234' }}" class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-200 text-sm focus:ring-2 focus:ring-[var(--c-primary)] focus:border-transparent" placeholder="e.g. HDFC0001234" />
+        </div>
+      </div>
+
+      <button type="submit" class="w-full py-3 rounded-xl bg-[var(--c-primary)] text-white font-bold hover:bg-opacity-90 transition shadow">
+        Connect & Process Analytics
+      </button>
+    </form>
+  </div>
+
+  <!-- Connected Accounts History -->
+  {% if existing_connections %}
+  <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm">
+    <h3 class="text-base font-bold text-[var(--c-n900)] mb-3">Linked Accounts</h3>
+    <div class="divide-y divide-neutral-100">
+      {% for conn in existing_connections %}
+      <div class="py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-blue-50 text-[var(--c-primary)] flex items-center justify-center font-bold">
+            🏦
+          </div>
+          <div>
+            <div class="font-semibold text-sm text-[var(--c-n900)]">{{ conn.bank_name }}</div>
+            <div class="text-xs text-[var(--c-n500)]">Acc: {{ conn.account_number }} · IFSC: {{ conn.ifsc_code }} · Linked: {{ conn.created_at|date:"M d, Y" }}</div>
+          </div>
+        </div>
+        <div>
+          <a href="/insights/dashboard/" class="px-3 py-1.5 rounded-lg bg-neutral-100 text-xs font-semibold text-[var(--c-primary)] hover:bg-[var(--c-primary)] hover:text-white transition">
+            View Analytics →
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="space-y-8">
+  <!-- Top Profile Header & Status Banner -->
+  <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
+          Gig Worker Financial Intelligence
+        </span>
+        {% if bank.is_demo %}
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+          ⚡ Demo Dataset
+        </span>
+        {% endif %}
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--c-n900)] mt-1">Financial Health & Volatility Command Center</h2>
+      <p class="text-xs sm:text-sm text-[var(--c-n500)] mt-0.5">
+        Account: <strong>{{ bank.bank_name }}</strong> · Profile: {{ profile.gig_platforms|default:2 }} Platforms · Family: {{ profile.family_members|default:1 }} Members
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <a href="/bank/connect/" class="px-4 py-2 rounded-xl bg-neutral-100 text-[var(--c-n900)] hover:bg-neutral-200 text-xs font-semibold transition">
+        ⇄ Switch Statement
+      </a>
+      <a href="/agents/invest/" class="px-4 py-2 rounded-xl bg-[var(--c-primary)] text-white hover:bg-opacity-90 text-xs font-semibold transition shadow">
+        ⚡ AI Plan →
+      </a>
+    </div>
+  </div>
+
+  {% if not insights %}
+  <div class="bg-white rounded-2xl p-12 text-center border border-neutral-200">
+    <p class="text-[var(--c-n500)]">No statement analytics available yet. Please link a statement.</p>
+    <a href="/bank/connect/" class="mt-4 inline-block px-5 py-2.5 bg-[var(--c-primary)] text-white rounded-xl font-bold">Link Statement</a>
+  </div>
+  {% else %}
+
+  <!-- Core Metric KPI Grid (4 Columns) -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <!-- Risk & Volatility Score -->
+    <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm relative overflow-hidden">
+      <div class="text-xs uppercase tracking-wider text-[var(--c-n500)] font-semibold">Risk & Volatility Index</div>
+      <div class="flex items-baseline gap-2 mt-2">
+        <span class="text-3xl font-extrabold text-[var(--c-n900)]">{{ insights.risk_score|floatformat:0 }}</span>
+        <span class="text-xs text-[var(--c-n500)]">/ 100</span>
+      </div>
+      <div class="mt-3">
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold {% if insights.risk_score <= 40 %}bg-emerald-100 text-emerald-800{% elif insights.risk_score <= 65 %}bg-amber-100 text-amber-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+          {{ insights.credit_grade }}
+        </span>
+      </div>
+      <div class="text-xs text-[var(--c-n500)] mt-2">Volatility Index: {{ insights.volatility_index }}%</div>
+    </div>
+
+    <!-- Emergency Survival Runway -->
+    <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm">
+      <div class="text-xs uppercase tracking-wider text-[var(--c-n500)] font-semibold">Emergency Fund Runway</div>
+      <div class="flex items-baseline gap-2 mt-2">
+        <span class="text-3xl font-extrabold text-[var(--c-n900)]">{{ insights.runway_months }}</span>
+        <span class="text-xs text-[var(--c-n500)]">Months</span>
+      </div>
+      <div class="mt-3 text-xs text-neutral-600 font-medium">
+        🛡️ Approx. <strong>{{ insights.runway_days }} days</strong> of expenses covered without delivery income.
+      </div>
+    </div>
+
+    <!-- Savings Rate & Monthly Average -->
+    <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm">
+      <div class="text-xs uppercase tracking-wider text-[var(--c-n500)] font-semibold">Savings Capacity</div>
+      <div class="flex items-baseline gap-2 mt-2">
+        <span class="text-3xl font-extrabold text-emerald-600">₹ {{ insights.total_savings|floatformat:0 }}</span>
+      </div>
+      <div class="mt-3 text-xs text-neutral-600">
+        Savings Rate: <strong>{{ insights.savings_rate_pct }}%</strong> · Avg Spend: ₹{{ insights.avg_monthly_spend|floatformat:0 }}/mo
+      </div>
+    </div>
+
+    <!-- Max Safe Borrowing Power -->
+    <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm">
+      <div class="text-xs uppercase tracking-wider text-[var(--c-n500)] font-semibold">Safe Loan Eligibility</div>
+      <div class="flex items-baseline gap-2 mt-2">
+        <span class="text-3xl font-extrabold text-[var(--c-primary)]">₹ {{ insights.estimated_max_loan|floatformat:0 }}</span>
+      </div>
+      <div class="mt-3">
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold {% if insights.loan_eligible %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+          {% if insights.loan_eligible %}✓ Pre-Approved for Micro-Loan{% else %}⚠️ Requires Savings Buffer{% endif %}
+        </span>
+      </div>
+      <div class="text-xs text-[var(--c-n500)] mt-2">Max Safe EMI: ₹{{ insights.max_safe_emi|floatformat:0 }}/mo</div>
+    </div>
+  </div>
+
+  <!-- Micro-Savings & Daily Auto-SIP Strategy Card for Gig Workers -->
+  <div class="bg-gradient-to-r from-emerald-900 to-teal-900 text-white rounded-2xl p-6 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <div class="space-y-1 max-w-2xl">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-700/40 text-emerald-300 text-xs font-semibold">
+        💡 Volatility-Adaptive Micro-SIP Sizing
+      </div>
+      <h3 class="text-xl font-bold">Recommended Daily Savings: ₹{{ insights.daily_micro_sip|floatformat:0 }} / day</h3>
+      <p class="text-sm text-emerald-100">
+        Because gig income fluctuates daily, auto-investing ₹{{ insights.daily_micro_sip|floatformat:0 }}/day into a Liquid Fund or Gold ETF builds an estimated <strong>₹{{ insights.monthly_recommended_sip|floatformat:0 }} monthly corpus</strong> without straining daily fuel & maintenance cash.
+      </p>
+    </div>
+    <div class="flex flex-wrap sm:flex-nowrap gap-3 shrink-0">
+      <a href="/agents/invest/" class="px-5 py-2.5 rounded-xl bg-white text-emerald-900 font-bold hover:bg-emerald-50 transition shadow text-sm">
+        Start Daily SIP →
+      </a>
+      <a href="/agents/health/" class="px-5 py-2.5 rounded-xl bg-emerald-800/80 border border-emerald-600 text-white font-semibold hover:bg-emerald-700 transition text-sm">
+        Cover Family Health
+      </a>
+    </div>
+  </div>
+
+  <!-- Charts Visualizations Grid (4 Charts) -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Chart 1: Cash Flow - Spend vs Savings -->
+    <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-bold text-[var(--c-n900)]">Monthly Cash Flow & Surplus</h3>
+          <p class="text-xs text-[var(--c-n500)]">Income vs total debit outflow</p>
+        </div>
+      </div>
+      <canvas id="cashflowChart" height="140"></canvas>
+    </div>
+
+    <!-- Chart 2: Gig Delivery & Ride Platform Inflows -->
+    <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-bold text-[var(--c-n900)]">Gig Platform Earnings Inflow</h3>
+          <p class="text-xs text-[var(--c-n500)]">Detected payouts (Zomato, Swiggy, Blinkit, Uber)</p>
+        </div>
+      </div>
+      <canvas id="platformChart" height="140"></canvas>
+    </div>
+
+    <!-- Chart 3: Expense Category Breakdown -->
+    <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-bold text-[var(--c-n900)]">Top Expense Categories</h3>
+          <p class="text-xs text-[var(--c-n500)]">Essential Fuel & Maintenance vs Groceries</p>
+        </div>
+        <span class="text-xs bg-neutral-100 text-neutral-600 px-2 py-1 rounded">Essential: {{ 100|add:"-0"|floatformat:0 }}%</span>
+      </div>
+      <canvas id="catChart" height="140"></canvas>
+    </div>
+
+    <!-- Chart 4: UPI App & Payment Channels -->
+    <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-bold text-[var(--c-n900)]">UPI Channels & Payment Mode</h3>
+          <p class="text-xs text-[var(--c-n500)]">PhonePe, Google Pay, Paytm distribution</p>
+        </div>
+      </div>
+      <canvas id="upiChart" height="140"></canvas>
+    </div>
+  </div>
+
+  <!-- Government Welfare & Social Security Schemes for Indian Gig Workers -->
+  <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h3 class="text-lg font-bold text-[var(--c-n900)]">Government Welfare & Micro-Insurance for Gig Workers</h3>
+        <p class="text-xs text-[var(--c-n500)]">Essential government-backed safety nets tailored for informal and transit workers in India.</p>
+      </div>
+      <span class="hidden sm:inline-block px-3 py-1 bg-neutral-100 text-xs font-semibold text-neutral-700 rounded-lg">Official Schemes</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      {% for scheme in insights.welfare_schemes %}
+      <div class="p-4 rounded-xl border border-neutral-200 hover:border-[var(--c-primary)] hover:shadow-md transition flex flex-col justify-between">
+        <div>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-50 text-[var(--c-primary)] border border-blue-100">{{ scheme.type }}</span>
+          <h4 class="font-bold text-sm text-[var(--c-n900)] mt-2">{{ scheme.name }}</h4>
+          <div class="text-xs text-emerald-700 font-bold mt-1">{{ scheme.cost }}</div>
+          <p class="text-xs text-[var(--c-n500)] mt-2">{{ scheme.benefit }}</p>
+        </div>
+        <div class="mt-4 pt-2 border-t border-neutral-100 flex items-center justify-between">
+          <span class="text-[10px] text-neutral-400">Government Portal</span>
+          <a href="{{ scheme.portal }}" target="_blank" rel="noopener" class="text-xs font-bold text-[var(--c-primary)] hover:underline flex items-center gap-1">
+            Apply ↗
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js Rendering Script -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const insights = JSON.parse('{{ insights_json|default:"{}"|escapejs }}');
+  const axisColor = '#6b7280';
+  const gridColor = '#f3f4f6';
+
+  // 1. Cash Flow Spend vs Savings Chart
+  const months = Object.keys(insights.monthly_spendings || {});
+  const spend = months.map(m => insights.monthly_spendings[m] || 0);
+  const save = months.map(m => insights.monthly_savings[m] || 0);
+
+  const cashCtx = document.getElementById('cashflowChart');
+  if (cashCtx) {
+    new Chart(cashCtx, {
+      type: 'bar',
+      data: {
+        labels: months,
+        datasets: [
+          {
+            label: 'Monthly Spend (₹)',
+            data: spend,
+            backgroundColor: '#042E6F',
+            borderRadius: 6,
+          },
+          {
+            label: 'Estimated Savings (₹)',
+            data: save,
+            backgroundColor: '#10b981',
+            borderRadius: 6,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: axisColor, font: { size: 11 } } },
+          y: { grid: { color: gridColor }, ticks: { color: axisColor, font: { size: 11 } } }
+        }
+      }
+    });
+  }
+
+  // 2. Platform Inflow Chart
+  const platformLabels = Object.keys(insights.platform_earnings || {});
+  const platformVals = platformLabels.map(k => insights.platform_earnings[k] || 0);
+  const platCtx = document.getElementById('platformChart');
+  if (platCtx) {
+    new Chart(platCtx, {
+      type: 'doughnut',
+      data: {
+        labels: platformLabels.length ? platformLabels : ['Zomato', 'Swiggy', 'Blinkit'],
+        datasets: [{
+          data: platformVals.length ? platformVals : [18500, 14200, 6000],
+          backgroundColor: ['#ef4444', '#f97316', '#eab308', '#3b82f6', '#8b5cf6', '#10b981'],
+          borderWidth: 2,
+          borderColor: '#ffffff'
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } }
+      }
+    });
+  }
+
+  // 3. Category Breakdown Chart
+  const catLabels = Object.keys(insights.categories || {});
+  const catVals = catLabels.map(k => insights.categories[k] || 0);
+  const catCtx = document.getElementById('catChart');
+  if (catCtx) {
+    new Chart(catCtx, {
+      type: 'polarArea',
+      data: {
+        labels: catLabels,
+        datasets: [{
+          data: catVals,
+          backgroundColor: ['#042E6F', '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6']
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } } }
+      }
+    });
+  }
+
+  // 4. UPI App Distribution
+  const upiLabels = Object.keys(insights.upi_distribution || {});
+  const upiVals = upiLabels.map(k => insights.upi_distribution[k] || 0);
+  const upiCtx = document.getElementById('upiChart');
+  if (upiCtx) {
+    new Chart(upiCtx, {
+      type: 'bar',
+      data: {
+        labels: upiLabels,
+        datasets: [{
+          label: 'Transaction Volume (₹)',
+          data: upiVals,
+          backgroundColor: '#6366f1',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: gridColor }, ticks: { color: axisColor, font: { size: 10 } } },
+          y: { grid: { display: false }, ticks: { color: axisColor, font: { size: 10 } } }
+        }
+      }
+    });
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

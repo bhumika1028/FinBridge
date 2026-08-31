@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="space-y-8 max-w-5xl mx-auto">
+  <!-- Header Banner -->
+  <div class="bg-gradient-to-r from-slate-900 to-blue-950 text-white rounded-2xl p-6 sm:p-8 shadow-sm">
+    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/30 text-blue-200 text-xs font-semibold uppercase tracking-wider mb-3">
+      💳 Gig Worker Loan Eligibility & NBFC Advisor
+    </div>
+    <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+      Fair Credit & Fast NBFC Approval for Delivery Partners
+    </h2>
+    <p class="text-blue-200 text-sm mt-2 max-w-2xl">
+      Traditional banks reject gig workers due to lack of salary slips. We analyze your UPI and platform inflows to pre-qualify you for digital loans from top NBFCs.
+    </p>
+  </div>
+
+  <!-- Loan Pre-Qualification Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+    <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm">
+      <div class="text-xs uppercase text-neutral-400 font-semibold">Eligibility Status</div>
+      <div class="mt-2 text-xl font-black {% if insights.loan_eligible %}text-emerald-600{% else %}text-amber-600{% endif %}">
+        {% if insights.loan_eligible %}✓ Pre-Approved{% else %}⚠️ Conditional Approval{% endif %}
+      </div>
+      <div class="text-xs text-neutral-500 mt-2">Risk Score: {{ insights.risk_score|floatformat:0 }}/100</div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm">
+      <div class="text-xs uppercase text-neutral-400 font-semibold">Max Safe Borrowing Limit</div>
+      <div class="mt-2 text-2xl font-black text-[var(--c-primary)]">
+        ₹ {{ insights.estimated_max_loan|floatformat:0 }}
+      </div>
+      <div class="text-xs text-neutral-500 mt-2">Based on 2-year tenure at 14% APR</div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm">
+      <div class="text-xs uppercase text-neutral-400 font-semibold">Safe Monthly EMI Cap</div>
+      <div class="mt-2 text-2xl font-black text-slate-800">
+        ₹ {{ insights.max_safe_emi|floatformat:0 }}/mo
+      </div>
+      <div class="text-xs text-neutral-500 mt-2">Capped at 35% of monthly income</div>
+    </div>
+  </div>
+
+  <!-- Interactive EMI Calculator -->
+  <div class="bg-white rounded-2xl p-6 sm:p-8 border border-neutral-200 shadow-sm space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-100 pb-4">
+      <div>
+        <h3 class="text-lg font-bold text-[var(--c-n900)]">Interactive Loan EMI & Affordability Simulator</h3>
+        <p class="text-xs text-[var(--c-n500)]">Calculate your monthly installment and check if it fits within safe cash flow limits.</p>
+      </div>
+      <div class="text-right">
+        <span class="text-xs text-neutral-400">Monthly EMI</span>
+        <div id="emiDisplay" class="text-2xl font-black text-[var(--c-primary)]">₹ 4,800</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div>
+        <div class="flex justify-between text-xs font-semibold text-[var(--c-n900)] mb-1">
+          <span>Loan Amount (₹)</span>
+          <span id="loanAmtVal" class="text-[var(--c-primary)] font-bold">₹ 1,00,000</span>
+        </div>
+        <input type="range" id="loanAmtSlider" min="10000" max="500000" step="5000" value="100000" class="w-full h-2 bg-neutral-200 rounded-lg appearance-none cursor-pointer accent-[var(--c-primary)]">
+      </div>
+
+      <div>
+        <div class="flex justify-between text-xs font-semibold text-[var(--c-n900)] mb-1">
+          <span>Interest Rate (% APR)</span>
+          <span id="loanRateVal" class="text-[var(--c-primary)] font-bold">14%</span>
+        </div>
+        <input type="range" id="loanRateSlider" min="10" max="24" step="0.5" value="14" class="w-full h-2 bg-neutral-200 rounded-lg appearance-none cursor-pointer accent-[var(--c-primary)]">
+      </div>
+
+      <div>
+        <div class="flex justify-between text-xs font-semibold text-[var(--c-n900)] mb-1">
+          <span>Tenure (Months)</span>
+          <span id="loanTenureVal" class="text-[var(--c-primary)] font-bold">24 Months</span>
+        </div>
+        <input type="range" id="loanTenureSlider" min="6" max="48" step="6" value="24" class="w-full h-2 bg-neutral-200 rounded-lg appearance-none cursor-pointer accent-[var(--c-primary)]">
+      </div>
+    </div>
+
+    <!-- Affordability status bar -->
+    <div id="affordabilityAlert" class="p-3.5 rounded-xl text-xs font-semibold flex items-center justify-between bg-emerald-50 text-emerald-800 border border-emerald-200">
+      <span>✓ Safe Monthly EMI: Within your recommended buffer cap.</span>
+      <span id="dtiShare">EMI Share: 13.7% of income</span>
+    </div>
+  </div>
+
+  <!-- AI Loan Copilot (Async AJAX Chat) -->
+  <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-100 text-[var(--c-primary)] flex items-center justify-center font-bold text-lg">
+          🤖
+        </div>
+        <div>
+          <h3 class="font-bold text-[var(--c-n900)]">AI Loan & Credit Advisor</h3>
+          <p class="text-xs text-[var(--c-n500)]">Ask about documents required, two-wheeler loan interest rates, or how to get loans without ITR.</p>
+        </div>
+      </div>
+      <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">Online</span>
+    </div>
+
+    <div id="loanChatHistory" class="space-y-3 min-h-[140px] max-h-[420px] overflow-y-auto p-4 bg-neutral-50 rounded-xl border border-neutral-100">
+      <div class="chat-bubble chat-bot text-sm">
+        💳 Namaste! I am your AI Loan Copilot. Ask me about NBFC eligibility, two-wheeler finance, or low interest options.
+      </div>
+      {% if reply %}
+      <div class="chat-bubble chat-bot text-sm whitespace-pre-wrap">{{ reply }}</div>
+      {% endif %}
+    </div>
+
+    <!-- Quick Prompt Chips -->
+    <div class="flex flex-wrap gap-2 pt-1">
+      <button type="button" class="px-3 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-xs rounded-lg font-medium text-[var(--c-n900)] transition loan-quick-btn" data-q="Which NBFC gives instant loans to Zomato/Swiggy delivery partners based on bank statement?">
+        🏍️ Instant Bike/Personal Loan
+      </button>
+      <button type="button" class="px-3 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-xs rounded-lg font-medium text-[var(--c-n900)] transition loan-quick-btn" data-q="What documents are needed for gig workers to get a personal loan without salary slips?">
+        📄 Documents Required (No Payslip)
+      </button>
+      <button type="button" class="px-3 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-xs rounded-lg font-medium text-[var(--c-n900)] transition loan-quick-btn" data-q="How to improve my credit score and reduce loan interest rates from 18% to 13%?">
+        📈 Improve Credit Score
+      </button>
+      <button type="button" class="px-3 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-xs rounded-lg font-medium text-[var(--c-n900)] transition loan-quick-btn" data-q="Compare Bajaj Finance vs Tata Capital vs Shriram Finance interest rates and processing fees">
+        ⚖️ Compare Top NBFCs
+      </button>
+    </div>
+
+    <form id="asyncLoanChatForm" class="flex gap-2">
+      {% csrf_token %}
+      <input type="text" id="loanChatInput" placeholder="e.g. Can I get a ₹50,000 two-wheeler loan with my ₹35k monthly income?..." class="flex-1 px-4 py-2.5 rounded-xl border border-neutral-200 text-sm focus:ring-2 focus:ring-[var(--c-primary)] focus:border-transparent" />
+      <button type="submit" class="px-5 py-2.5 rounded-xl bg-[var(--c-primary)] text-white font-bold hover:bg-opacity-90 transition text-sm flex items-center gap-1.5">
+        <span>Ask</span>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </form>
+  </div>
+
+  <!-- Partner NBFCs -->
+  <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm space-y-4">
+    <h3 class="text-base font-bold text-[var(--c-n900)]">Leading Partner NBFCs for Informal & Gig Workforce</h3>
+    <div class="flex flex-wrap gap-2.5">
+      {% for name in nbfcs %}
+      <span class="px-3.5 py-1.5 rounded-xl bg-neutral-50 border border-neutral-200 text-xs font-semibold text-neutral-700 flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        {{ name }}
+      </span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const amtSlider = document.getElementById('loanAmtSlider');
+  const rateSlider = document.getElementById('loanRateSlider');
+  const tenureSlider = document.getElementById('loanTenureSlider');
+  const amtVal = document.getElementById('loanAmtVal');
+  const rateVal = document.getElementById('loanRateVal');
+  const tenureVal = document.getElementById('loanTenureVal');
+  const emiDisplay = document.getElementById('emiDisplay');
+  const alertBox = document.getElementById('affordabilityAlert');
+  const dtiShare = document.getElementById('dtiShare');
+
+  const monthlyIncome = parseFloat('{{ insights.income_per_month|default:35000 }}');
+  const safeCap = parseFloat('{{ insights.max_safe_emi|default:12000 }}');
+
+  function calculateEMI() {
+    const P = parseFloat(amtSlider.value);
+    const annualR = parseFloat(rateSlider.value);
+    const N = parseInt(tenureSlider.value);
+
+    amtVal.textContent = `₹ ${P.toLocaleString('en-IN')}`;
+    rateVal.textContent = `${annualR}%`;
+    tenureVal.textContent = `${N} Months`;
+
+    const r = (annualR / 100) / 12;
+    const emi = (P * r * Math.pow(1 + r, N)) / (Math.pow(1 + r, N) - 1);
+    const roundedEMI = Math.round(emi);
+
+    emiDisplay.textContent = `₹ ${roundedEMI.toLocaleString('en-IN')}`;
+
+    const share = ((roundedEMI / monthlyIncome) * 100).toFixed(1);
+    dtiShare.textContent = `EMI Share: ${share}% of monthly income`;
+
+    if (roundedEMI <= safeCap) {
+      alertBox.className = 'p-3.5 rounded-xl text-xs font-semibold flex items-center justify-between bg-emerald-50 text-emerald-800 border border-emerald-200';
+      alertBox.firstElementChild.textContent = '✓ Safe Monthly EMI: Comfortably within your safe cash flow threshold.';
+    } else {
+      alertBox.className = 'p-3.5 rounded-xl text-xs font-semibold flex items-center justify-between bg-rose-50 text-rose-800 border border-rose-200';
+      alertBox.firstElementChild.textContent = '⚠️ High Risk EMI: Exceeds 35% safe limit. Consider extending tenure or lowering amount.';
+    }
+  }
+
+  amtSlider.addEventListener('input', calculateEMI);
+  rateSlider.addEventListener('input', calculateEMI);
+  tenureSlider.addEventListener('input', calculateEMI);
+  calculateEMI();
+
+  // Async Chat
+  const loanForm = document.getElementById('asyncLoanChatForm');
+  const loanInput = document.getElementById('loanChatInput');
+  const loanHistory = document.getElementById('loanChatHistory');
+
+  function appendLoanMsg(role, text) {
+    const b = document.createElement('div');
+    b.className = `chat-bubble ${role === 'user' ? 'chat-user' : 'chat-bot'} text-sm whitespace-pre-wrap`;
+    b.textContent = text;
+    loanHistory.appendChild(b);
+    loanHistory.scrollTop = loanHistory.scrollHeight;
+  }
+
+  async function sendLoanQuery(query) {
+    if (!query.trim()) return;
+    appendLoanMsg('user', query);
+    loanInput.value = '';
+
+    const typing = document.createElement('div');
+    typing.className = 'typing p-2';
+    typing.innerHTML = '<span></span><span></span><span></span> <span class="text-xs ml-1">Analyzing NBFC credit matches...</span>';
+    loanHistory.appendChild(typing);
+    loanHistory.scrollTop = loanHistory.scrollHeight;
+
+    try {
+      const resp = await fetch('/agents/api/chat/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+          agent_type: 'loan',
+          prompt: query
+        })
+      });
+      const data = await resp.json();
+      typing.remove();
+      if (data.ok && data.reply) {
+        appendLoanMsg('bot', data.reply);
+      } else {
+        appendLoanMsg('bot', 'Unable to fetch advice at this moment.');
+      }
+    } catch (e) {
+      typing.remove();
+      appendLoanMsg('bot', 'Network error. Please try again.');
+    }
+  }
+
+  loanForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    sendLoanQuery(loanInput.value);
+  });
+
+  document.querySelectorAll('.loan-quick-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      sendLoanQuery(btn.getAttribute('data-q'));
+    });
+  });
+});
+</script>
+{% endblock %}
